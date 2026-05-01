@@ -454,30 +454,62 @@
 <script>
     $(".chart").append('<div class="loader"><div class="ball-beat"><div></div><div></div><div></div></div></div>');
     
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-        var target = $(e.target).attr("href");
-        if (target === '#multidimension') {
-            if (typeof initMultiDimensionCharts === 'function') {
-                initMultiDimensionCharts();
+    function initTabSwitching() {
+        console.log('Initializing tab switching...');
+        
+        $('#mainTabs a').on('click', function(e) {
+            e.preventDefault();
+            var target = $(this).attr('href');
+            console.log('Tab clicked:', target);
+            
+            $('#mainTabs a').removeClass('active');
+            $(this).addClass('active');
+            
+            $('.tab-pane').removeClass('show active');
+            $(target).addClass('show active');
+            
+            if (target === '#multidimension') {
+                console.log('Initializing multi-dimension charts...');
+                if (typeof initMultiDimensionCharts === 'function') {
+                    initMultiDimensionCharts();
+                } else {
+                    console.error('initMultiDimensionCharts is not a function');
+                }
+            } else if (target === '#trend') {
+                console.log('Initializing trend charts...');
+                if (typeof initTrendCharts === 'function') {
+                    initTrendCharts();
+                } else {
+                    console.error('initTrendCharts is not a function');
+                }
+            } else if (target === '#influence') {
+                console.log('Initializing influence charts...');
+                if (typeof initInfluenceCharts === 'function') {
+                    initInfluenceCharts();
+                } else {
+                    console.error('initInfluenceCharts is not a function');
+                }
+            } else if (target === '#value') {
+                console.log('Initializing value charts...');
+                if (typeof initValueCharts === 'function') {
+                    initValueCharts();
+                } else {
+                    console.error('initValueCharts is not a function');
+                }
             }
-        } else if (target === '#trend') {
-            if (typeof initTrendCharts === 'function') {
-                initTrendCharts();
-            }
-        } else if (target === '#influence') {
-            if (typeof initInfluenceCharts === 'function') {
-                initInfluenceCharts();
-            }
-        } else if (target === '#value') {
-            if (typeof initValueCharts === 'function') {
-                initValueCharts();
-            }
-        }
-    });
+        });
+    }
     
     $(document).ready(function() {
+        console.log('Document ready, initializing...');
+        
+        initTabSwitching();
+        
         if (typeof initMultiDimensionCharts === 'function') {
+            console.log('Calling initMultiDimensionCharts...');
             initMultiDimensionCharts();
+        } else {
+            console.error('initMultiDimensionCharts is not defined on page load');
         }
     });
 </script>
