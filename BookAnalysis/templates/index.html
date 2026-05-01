@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8"/>
@@ -9,30 +9,75 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}"/>
     <link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}"/>
+    <style>
+        .nav-tabs .nav-link { color: #00d4ff; background: transparent; border: none; }
+        .nav-tabs .nav-link.active { color: #fff; background: rgba(0, 212, 255, 0.2); border-bottom: 2px solid #00d4ff; }
+        .modal-content { background: rgba(1, 13, 38, 0.95); border: 1px solid #00d4ff; }
+        .modal-header { border-bottom: 1px solid #00d4ff; }
+        .modal-title { color: #00d4ff; }
+        .form-control { background: rgba(0, 212, 255, 0.1); border: 1px solid #00d4ff; color: #fff; }
+        .form-control:focus { background: rgba(0, 212, 255, 0.2); border-color: #00d4ff; color: #fff; box-shadow: 0 0 0 0.2rem rgba(0, 212, 255, 0.25); }
+        .btn-primary { background: linear-gradient(180deg, #00c2fb 0%, #0071c7 100%); border: none; }
+        .btn-primary:hover { background: linear-gradient(180deg, #00d4ff 0%, #0084e7 100%); }
+        .user-info { color: #00d4ff; cursor: pointer; }
+        .dropdown-menu { background: rgba(1, 13, 38, 0.95); border: 1px solid #00d4ff; }
+        .dropdown-item { color: #00d4ff; }
+        .dropdown-item:hover { background: rgba(0, 212, 255, 0.2); color: #fff; }
+        .book-card { background: rgba(0, 212, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 8px; padding: 15px; margin-bottom: 15px; transition: all 0.3s; }
+        .book-card:hover { background: rgba(0, 212, 255, 0.1); border-color: #00d4ff; box-shadow: 0 0 15px rgba(0, 212, 255, 0.3); }
+        .progress-bar-custom { background: linear-gradient(90deg, #00d4ff, #0071c7); }
+        .tag-badge { background: rgba(0, 212, 255, 0.2); color: #00d4ff; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; }
+        .like-btn { color: #ff6b6b; cursor: pointer; }
+        .like-btn:hover { color: #ff4757; }
+        .map-container { height: 500px; width: 100%; }
+        .comment-item { background: rgba(0, 212, 255, 0.05); border-left: 3px solid #00d4ff; padding: 10px 15px; margin-bottom: 10px; }
+        .reply-item { background: rgba(0, 212, 255, 0.03); border-left: 2px solid rgba(0, 212, 255, 0.5); margin-left: 30px; padding: 8px 15px; margin-bottom: 8px; }
+        .tab-content { min-height: 400px; }
+        .status-badge { padding: 3px 10px; border-radius: 4px; font-size: 12px; }
+        .status-want { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        .status-reading { background: rgba(0, 212, 255, 0.2); color: #00d4ff; }
+        .status-completed { background: rgba(25, 135, 84, 0.2); color: #198754; }
+    </style>
 </head>
 
 <body>
 <header>
-    <h1>图书分析系统</h1>
-    <div class="showTime"></div>
-    <script>
-        var t = null;
-        t = setTimeout(time, 1000); //开始运行
-        function time() {
-            clearTimeout(t); //清除定时器
-            dt = new Date();
-            var y = dt.getFullYear().toString().padStart(2, '0');
-            var mt = (dt.getMonth() + 1).toString().padStart(2, '0');
-            var day = dt.getDate().toString().padStart(2, '0');
-            var h = dt.getHours().toString().padStart(2, '0'); //获取时
-            var m = dt.getMinutes().toString().padStart(2, '0'); //获取分
-            var s = dt.getSeconds().toString().padStart(2, '0'); //获取秒
-            document.querySelector(".showTime").innerHTML = `${y}-${mt}-${day} ${h}:${m}:${s}`
-            t = setTimeout(time, 1000); //设定定时器，循环运行
-        }
-    </script>
+    <div class="d-flex justify-content-between align-items-center px-4">
+        <h1>图书分析系统</h1>
+        <div class="d-flex align-items-center">
+            <div class="showTime me-4"></div>
+            <div id="userArea" class="user-area">
+                <button id="loginBtn" class="btn btn-sm btn-outline-primary me-2">登录</button>
+                <button id="registerBtn" class="btn btn-sm btn-primary">注册</button>
+            </div>
+        </div>
+    </div>
 </header>
-<div class="mainbox">
+
+<!-- 主导航标签 -->
+<ul class="nav nav-tabs justify-content-center mt-2" id="mainTabs">
+    <li class="nav-item">
+        <a class="nav-link active" data-tab="dashboard">数据分析看板</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-tab="recommendation">个性化推荐</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-tab="map">书籍探索地图</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-tab="bookshelf">我的书单</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-tab="comments">评论互动</a>
+    </li>
+    <li class="nav-item" id="adminTab" style="display:none;">
+        <a class="nav-link" data-tab="admin">用户管理</a>
+    </li>
+</ul>
+
+<!-- 数据看板 -->
+<div class="mainbox" id="dashboardTab">
     <div class="container-xxl">
         <div class="row g-0">
             <div class="col-3">
@@ -100,38 +145,1271 @@
     </div>
 </div>
 
+<!-- 个性化推荐 -->
+<div class="mainbox" id="recommendationTab" style="display:none;">
+    <div class="container-xxl p-4">
+        <ul class="nav nav-tabs mb-4" id="recommendationSubTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-subtab="guessYouLike">猜你喜欢</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-subtab="similarBooks">相似书籍</a>
+            </li>
+        </ul>
+        
+        <div id="guessYouLikeContent">
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i> 登录后可获取基于您浏览历史的个性化推荐
+            </div>
+            <div class="row" id="guessYouLikeList"></div>
+        </div>
+        
+        <div id="similarBooksContent" style="display:none;">
+            <div class="mb-3">
+                <label class="form-label">选择书籍查看相似推荐</label>
+                <select class="form-select" id="bookSelect">
+                    <option value="">-- 请选择书籍 --</option>
+                </select>
+            </div>
+            <div class="row" id="similarBooksList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 书籍探索地图 -->
+<div class="mainbox" id="mapTab" style="display:none;">
+    <div class="container-xxl p-4">
+        <ul class="nav nav-tabs mb-4" id="mapSubTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-subtab="provinceMap">按省份分布</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-subtab="cityMap">按城市分布</a>
+            </li>
+        </ul>
+        
+        <div class="row">
+            <div class="col-8">
+                <div class="panel">
+                    <h2 id="mapTitle">各省份书籍出版分布</h2>
+                    <div id="mapChart" class="chart map-container"></div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="panel">
+                    <h2>地区详情</h2>
+                    <div id="regionDetail" class="p-3">
+                        <p class="text-muted">点击地图上的区域查看详情</p>
+                    </div>
+                </div>
+                <div class="panel mt-3">
+                    <h2>类型分布</h2>
+                    <div id="tagChart" class="chart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 我的书单 -->
+<div class="mainbox" id="bookshelfTab" style="display:none;">
+    <div class="container-xxl p-4">
+        <div class="alert alert-warning" id="bookshelfLoginAlert" role="alert">
+            请先登录以使用书单功能
+        </div>
+        
+        <div id="bookshelfContent" style="display:none;">
+            <ul class="nav nav-tabs mb-4" id="bookshelfSubTabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-subtab="reading">正在读</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-subtab="wantToRead">想读</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-subtab="completed">已读</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-subtab="progress">阅读进度</a>
+                </li>
+            </ul>
+            
+            <div id="readingContent"></div>
+            <div id="wantToReadContent" style="display:none;"></div>
+            <div id="completedContent" style="display:none;"></div>
+            <div id="progressContent" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 评论互动 -->
+<div class="mainbox" id="commentsTab" style="display:none;">
+    <div class="container-xxl p-4">
+        <ul class="nav nav-tabs mb-4" id="commentsSubTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-subtab="bookComments">书籍评论</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-subtab="myFollows">我的关注</a>
+            </li>
+        </ul>
+        
+        <div id="bookCommentsContent">
+            <div class="mb-3">
+                <label class="form-label">选择书籍</label>
+                <select class="form-select" id="commentBookSelect">
+                    <option value="">-- 请选择书籍 --</option>
+                </select>
+            </div>
+            
+            <div id="addCommentArea" class="mb-4" style="display:none;">
+                <div class="form-group mb-2">
+                    <textarea class="form-control" id="commentContent" rows="3" placeholder="发表您的评论..."></textarea>
+                </div>
+                <button class="btn btn-primary" id="submitCommentBtn">发表评论</button>
+            </div>
+            
+            <div id="commentsList"></div>
+        </div>
+        
+        <div id="myFollowsContent" style="display:none;">
+            <div class="alert alert-warning" id="followsLoginAlert" role="alert">
+                请先登录以查看关注列表
+            </div>
+            <div id="followsList" style="display:none;">
+                <div class="row">
+                    <div class="col-6">
+                        <h5>关注的用户</h5>
+                        <div id="followedUsers"></div>
+                    </div>
+                    <div class="col-6">
+                        <h5>关注的作者</h5>
+                        <div id="followedAuthors"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 用户管理 -->
+<div class="mainbox" id="adminTab" style="display:none;">
+    <div class="container-xxl p-4">
+        <h3 class="mb-4 text-white">用户管理</h3>
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>用户ID</th>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>邮箱</th>
+                    <th>注册时间</th>
+                    <th>最后登录</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 登录模态框 -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">用户登录</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="loginUsername" placeholder="请输入用户名">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="请输入密码">
+                </div>
+                <div class="alert alert-info small">
+                    <strong>测试账号：</strong><br>
+                    管理员：admin / admin123<br>
+                    读者：reader1 / reader123
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="doLoginBtn">登录</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 注册模态框 -->
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">用户注册</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="registerUsername" placeholder="请输入用户名">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="registerPassword" placeholder="请输入密码">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">确认密码</label>
+                    <input type="password" class="form-control" id="registerPassword2" placeholder="请再次输入密码">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">邮箱（选填）</label>
+                    <input type="email" class="form-control" id="registerEmail" placeholder="请输入邮箱">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="doRegisterBtn">注册</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="{{ url_for('static', filename='js/flexible.js') }}"></script>
 <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/echarts-wordcloud.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
 
+<style>
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; }
+    .modal.show { display: block; }
+    .modal-dialog { margin: 10% auto; max-width: 500px; }
+    .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040; display: none; }
+    .modal-backdrop.show { display: block; }
+    .dropdown { position: relative; }
+    .dropdown-menu { position: absolute; top: 100%; right: 0; display: none; min-width: 150px; }
+    .dropdown-menu.show { display: block; }
+</style>
+
 <script>
-    $(".chart").append('<div class="loader"><div class="ball-beat"><div></div><div></div><div></div></div></div>')
+    function showModal(modalId) {
+        $('#' + modalId).addClass('show');
+        $('body').append('<div class="modal-backdrop show"></div>');
+    }
+    function hideModal(modalId) {
+        $('#' + modalId).removeClass('show');
+        $('.modal-backdrop').remove();
+    }
+</script>
+
+<script>
+    var currentUser = null;
+    
+    $(".chart").append('<div class="loader"><div class="ball-beat"><div></div><div></div><div></div></div></div>');
     window.addEventListener('mousewheel', function (event) {
         if (event.ctrlKey === true || event.metaKey) {
             event.preventDefault();
         }
     }, {passive: false});
-
-    //firefox
     window.addEventListener('DOMMouseScroll', function (event) {
         if (event.ctrlKey === true || event.metaKey) {
             event.preventDefault();
         }
     }, {passive: false});
+
+    var t = null;
+    t = setTimeout(time, 1000);
+    function time() {
+        clearTimeout(t);
+        dt = new Date();
+        var y = dt.getFullYear().toString().padStart(2, '0');
+        var mt = (dt.getMonth() + 1).toString().padStart(2, '0');
+        var day = dt.getDate().toString().padStart(2, '0');
+        var h = dt.getHours().toString().padStart(2, '0');
+        var m = dt.getMinutes().toString().padStart(2, '0');
+        var s = dt.getSeconds().toString().padStart(2, '0');
+        document.querySelector(".showTime").innerHTML = `${y}-${mt}-${day} ${h}:${m}:${s}`
+        t = setTimeout(time, 1000);
+    }
+
+    // 主标签切换
+    $('[data-tab]').click(function() {
+        var tab = $(this).data('tab');
+        $('[data-tab]').removeClass('active');
+        $(this).addClass('active');
+        
+        $('.mainbox').hide();
+        $('#' + tab + 'Tab').show();
+        
+        if (tab === 'map') {
+            initMapChart();
+        } else if (tab === 'recommendation') {
+            loadRecommendations();
+        } else if (tab === 'bookshelf') {
+            loadBookshelf();
+        } else if (tab === 'comments') {
+            loadComments();
+        } else if (tab === 'admin') {
+            loadUserManagement();
+        }
+    });
+
+    // 子标签切换
+    $('[data-subtab]').click(function() {
+        var subtab = $(this).data('subtab');
+        var parent = $(this).closest('.nav-tabs').attr('id');
+        
+        $(this).closest('.nav-tabs').find('[data-subtab]').removeClass('active');
+        $(this).addClass('active');
+        
+        if (parent === 'recommendationSubTabs') {
+            $('#guessYouLikeContent, #similarBooksContent').hide();
+            if (subtab === 'guessYouLike') {
+                $('#guessYouLikeContent').show();
+                loadGuessYouLike();
+            } else {
+                $('#similarBooksContent').show();
+                loadBookSelect();
+            }
+        } else if (parent === 'bookshelfSubTabs') {
+            $('#readingContent, #wantToReadContent, #completedContent, #progressContent').hide();
+            if (subtab === 'reading') {
+                $('#readingContent').show();
+                loadBooksByStatus('reading');
+            } else if (subtab === 'wantToRead') {
+                $('#wantToReadContent').show();
+                loadBooksByStatus('want_to_read');
+            } else if (subtab === 'completed') {
+                $('#completedContent').show();
+                loadBooksByStatus('completed');
+            } else {
+                $('#progressContent').show();
+                loadReadingProgress();
+            }
+        } else if (parent === 'commentsSubTabs') {
+            $('#bookCommentsContent, #myFollowsContent').hide();
+            if (subtab === 'bookComments') {
+                $('#bookCommentsContent').show();
+                loadBookSelectForComments();
+            } else {
+                $('#myFollowsContent').show();
+                loadMyFollows();
+            }
+        } else if (parent === 'mapSubTabs') {
+            if (subtab === 'provinceMap') {
+                $('#mapTitle').text('各省份书籍出版分布');
+                loadProvinceMap();
+            } else {
+                $('#mapTitle').text('各城市书籍出版分布');
+                loadCityMap();
+            }
+        }
+    });
+
+    // 登录相关
+    $('#loginBtn').click(function() {
+        showModal('loginModal');
+    });
+    
+    $('#registerBtn').click(function() {
+        showModal('registerModal');
+    });
+
+    $('#doLoginBtn').click(function() {
+        var username = $('#loginUsername').val();
+        var password = $('#loginPassword').val();
+        
+        $.ajax({
+            url: '/v1/user/login',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ username: username, password: password }),
+            success: function(res) {
+                if (res.status) {
+                    currentUser = res.data;
+                    updateUserArea();
+                    hideModal('loginModal');
+                    alert('登录成功！');
+                } else {
+                    alert(res.errMsg || '登录失败');
+                }
+            },
+            error: function() {
+                alert('登录失败，请检查用户名和密码');
+            }
+        });
+    });
+
+    $('#doRegisterBtn').click(function() {
+        var username = $('#registerUsername').val();
+        var password = $('#registerPassword').val();
+        var password2 = $('#registerPassword2').val();
+        var email = $('#registerEmail').val();
+        
+        if (password !== password2) {
+            alert('两次密码输入不一致');
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/user/register',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ 
+                username: username, 
+                password: password,
+                email: email 
+            }),
+            success: function(res) {
+                if (res.status) {
+                    alert('注册成功！请登录');
+                    hideModal('registerModal');
+                    showModal('loginModal');
+                } else {
+                    alert(res.errMsg || '注册失败');
+                }
+            },
+            error: function() {
+                alert('注册失败');
+            }
+        });
+    });
+
+    function updateUserArea() {
+        if (currentUser) {
+            var html = `
+                <div class="dropdown">
+                    <span class="user-info dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> ${currentUser.username}
+                        <span class="badge bg-secondary ms-2">${currentUser.role === 'admin' ? '管理员' : '读者'}</span>
+                    </span>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" onclick="loadBookshelf(); $('[data-tab=\"bookshelf\"]').click();">我的书单</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="loadMyFollows(); $('[data-tab=\"comments\"]').click();">我的关注</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="doLogout()">退出登录</a></li>
+                    </ul>
+                </div>
+            `;
+            $('#userArea').html(html);
+            
+            if (currentUser.role === 'admin') {
+                $('#adminTab').show();
+            }
+        } else {
+            $('#userArea').html(`
+                <button id="loginBtn" class="btn btn-sm btn-outline-primary me-2" onclick="showModal('loginModal')">登录</button>
+                <button id="registerBtn" class="btn btn-sm btn-primary" onclick="showModal('registerModal')">注册</button>
+            `);
+            $('#adminTab').hide();
+        }
+    }
+
+    function doLogout() {
+        $.ajax({
+            url: '/v1/user/logout',
+            type: 'POST',
+            success: function() {
+                currentUser = null;
+                updateUserArea();
+                alert('已退出登录');
+            }
+        });
+    }
+
+    // 加载推荐
+    function loadRecommendations() {
+        loadGuessYouLike();
+    }
+
+    function loadGuessYouLike() {
+        var userId = currentUser ? currentUser.user_id : 2;
+        $.ajax({
+            url: '/v1/recommendation/guess-you-like/' + userId,
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    renderBookList(res.data, '#guessYouLikeList');
+                }
+            }
+        });
+    }
+
+    function loadBookSelect() {
+        $.ajax({
+            url: '/v1/data/top10BookCategories',
+            type: 'GET',
+            success: function() {
+                var books = [
+                    { url: 'https://book.douban.com/subject/20449829/', name: '我杀了他' },
+                    { url: 'https://book.douban.com/subject/26888804/', name: '单恋' },
+                    { url: 'https://book.douban.com/subject/26962601/', name: '摩登时代' },
+                    { url: 'https://book.douban.com/subject/26954419/', name: '我是猫' },
+                    { url: 'https://book.douban.com/subject/35353441/', name: '青之炎' }
+                ];
+                var options = '<option value="">-- 请选择书籍 --</option>';
+                books.forEach(function(book) {
+                    options += `<option value="${book.url}">${book.name}</option>`;
+                });
+                $('#bookSelect').html(options);
+                
+                $('#bookSelect').off('change').on('change', function() {
+                    var bookUrl = $(this).val();
+                    if (bookUrl) {
+                        loadSimilarBooks(bookUrl);
+                    }
+                });
+            }
+        });
+    }
+
+    function loadSimilarBooks(bookUrl) {
+        $.ajax({
+            url: '/v1/recommendation/similar-books?book_url=' + encodeURIComponent(bookUrl),
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    renderBookList(res.data, '#similarBooksList', true);
+                }
+            }
+        });
+    }
+
+    function renderBookList(books, container, isSimilar = false) {
+        if (!books || books.length === 0) {
+            $(container).html('<p class="text-muted text-center p-4">暂无推荐数据</p>');
+            return;
+        }
+        
+        var html = '';
+        books.forEach(function(book) {
+            var score = isSimilar ? book.similarity_score : book.score;
+            html += `
+                <div class="col-md-4 mb-3">
+                    <div class="book-card">
+                        <h5 class="text-white">${book.book_name}</h5>
+                        <p class="text-muted small mb-1">作者：${book.author || '未知'}</p>
+                        <p class="text-muted small mb-2">出版社：${book.publisher || '未知'}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="tag-badge">${book.tag || '未分类'}</span>
+                            <span class="text-info">${isSimilar ? '相似度' : '推荐分'}: ${score}</span>
+                        </div>
+                        ${currentUser ? `
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-primary me-2" onclick="addToBookshelf('${book.book_url}', '${book.book_name}')">加入书单</button>
+                                <button class="btn btn-sm btn-outline-info" onclick="recordBehavior('${book.book_url}', '${book.book_name}', 'click')">查看详情</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        $(container).html(html);
+    }
+
+    function addToBookshelf(bookUrl, bookName) {
+        if (!currentUser) {
+            alert('请先登录');
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/bookshelf/add',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                book_url: bookUrl,
+                book_name: bookName,
+                status: 'want_to_read'
+            }),
+            success: function(res) {
+                if (res.status) {
+                    alert('已加入书单');
+                } else {
+                    alert(res.errMsg || '添加失败');
+                }
+            }
+        });
+    }
+
+    function recordBehavior(bookUrl, bookName, type) {
+        if (!currentUser) return;
+        
+        $.ajax({
+            url: '/v1/recommendation/behavior/add',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                user_id: currentUser.user_id,
+                book_url: bookUrl,
+                book_name: bookName,
+                behavior_type: type
+            })
+        });
+    }
+
+    // 地图功能
+    var mapChart = null;
+    var tagChart = null;
+
+    function initMapChart() {
+        mapChart = echarts.init(document.getElementById('mapChart'));
+        tagChart = echarts.init(document.getElementById('tagChart'));
+        loadProvinceMap();
+    }
+
+    function loadProvinceMap() {
+        $.ajax({
+            url: '/v1/map/province',
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    renderMapChart(res.data, 'province');
+                }
+            }
+        });
+    }
+
+    function loadCityMap() {
+        $.ajax({
+            url: '/v1/map/city',
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    renderMapChart(res.data, 'city');
+                }
+            }
+        });
+    }
+
+    function renderMapChart(data, type) {
+        var chartData = data.map(function(item) {
+            return {
+                name: item[type === 'province' ? 'province' : 'city'],
+                value: item.book_count
+            };
+        });
+
+        var maxValue = Math.max(...chartData.map(d => d.value));
+        
+        var option = {
+            title: {
+                text: '',
+                left: 'center',
+                textStyle: { color: '#00d4ff' }
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: function(params) {
+                    if (params.data) {
+                        return params.name + '<br/>出版数量: ' + params.value;
+                    }
+                    return params.name;
+                }
+            },
+            visualMap: {
+                min: 0,
+                max: maxValue,
+                left: 'left',
+                top: 'bottom',
+                text: ['高', '低'],
+                calculable: true,
+                inRange: {
+                    color: ['#e0ffff', '#006edd']
+                },
+                textStyle: { color: '#fff' }
+            },
+            series: [{
+                type: 'scatter',
+                coordinateSystem: 'cartesian2d',
+                data: chartData.map((item, index) => ({
+                    name: item.name,
+                    value: [index % 8, Math.floor(index / 8), item.value],
+                    itemStyle: {
+                        color: 'rgba(0, 212, 255, ' + (item.value / maxValue * 0.8 + 0.2) + ')'
+                    }
+                })),
+                symbolSize: function(val) {
+                    return Math.sqrt(val[2]) * 5 + 10;
+                },
+                label: {
+                    show: true,
+                    formatter: '{b}',
+                    color: '#fff',
+                    fontSize: 12
+                }
+            }]
+        };
+
+        mapChart.setOption(option);
+        
+        mapChart.on('click', function(params) {
+            if (params.data && params.data.name) {
+                loadRegionDetail(params.data.name, type);
+            }
+        });
+    }
+
+    function loadRegionDetail(regionName, type) {
+        var url = type === 'province' 
+            ? '/v1/map/province/' + encodeURIComponent(regionName)
+            : '/v1/map/publisher/' + encodeURIComponent(regionName);
+        
+        $.ajax({
+            url: url,
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    var html = `
+                        <h5 class="text-white">${regionName}</h5>
+                        <p class="text-info">出版书籍总数: ${res.data.total_books}</p>
+                        <h6 class="text-white mt-3">类型分布:</h6>
+                    `;
+                    
+                    var tags = res.data.tag_distribution;
+                    var tagData = [];
+                    for (var tag in tags) {
+                        tagData.push({ name: tag, value: tags[tag] });
+                        html += `<span class="tag-badge">${tag}: ${tags[tag]}</span>`;
+                    }
+                    
+                    $('#regionDetail').html(html);
+                    
+                    if (tagData.length > 0) {
+                        var tagOption = {
+                            tooltip: { trigger: 'item' },
+                            series: [{
+                                type: 'pie',
+                                radius: ['30%', '70%'],
+                                data: tagData,
+                                label: {
+                                    color: '#fff',
+                                    fontSize: 10
+                                }
+                            }]
+                        };
+                        tagChart.setOption(tagOption);
+                    }
+                }
+            }
+        });
+    }
+
+    // 书单功能
+    function loadBookshelf() {
+        if (currentUser) {
+            $('#bookshelfLoginAlert').hide();
+            $('#bookshelfContent').show();
+            loadBooksByStatus('reading');
+        } else {
+            $('#bookshelfLoginAlert').show();
+            $('#bookshelfContent').hide();
+        }
+    }
+
+    function loadBooksByStatus(status) {
+        if (!currentUser) return;
+        
+        $.ajax({
+            url: '/v1/bookshelf/list?status=' + status,
+            type: 'GET',
+            success: function(res) {
+                renderBookshelfList(res.data, status);
+            }
+        });
+    }
+
+    function renderBookshelfList(books, status) {
+        var container = status === 'reading' ? '#readingContent' : 
+                       status === 'want_to_read' ? '#wantToReadContent' : '#completedContent';
+        
+        if (!books || books.length === 0) {
+            $(container).html('<p class="text-muted text-center p-4">暂无书籍</p>');
+            return;
+        }
+        
+        var statusClass = status === 'reading' ? 'status-reading' : 
+                         status === 'want_to_read' ? 'status-want' : 'status-completed';
+        var statusText = status === 'reading' ? '正在读' : 
+                        status === 'want_to_read' ? '想读' : '已读';
+        
+        var html = '';
+        books.forEach(function(book) {
+            html += `
+                <div class="book-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="text-white">${book.book_name}</h5>
+                            <p class="text-muted small mb-2">
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                ${book.total_pages > 0 ? `进度: ${book.progress}/${book.total_pages}页` : ''}
+                            </p>
+                        </div>
+                        <div class="btn-group">
+                            ${status === 'reading' ? `
+                                <button class="btn btn-sm btn-outline-info" onclick="updateBookStatus(${book.bookshelf_id}, 'completed')">标记已读</button>
+                            ` : status === 'want_to_read' ? `
+                                <button class="btn btn-sm btn-outline-info" onclick="updateBookStatus(${book.bookshelf_id}, 'reading')">开始阅读</button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeFromShelf(${book.bookshelf_id})">移除</button>
+                        </div>
+                    </div>
+                    ${status === 'reading' ? `
+                        <div class="mt-2">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>阅读进度</span>
+                                <span>${book.progress}/${book.total_pages}页 (${book.total_pages > 0 ? Math.round(book.progress / book.total_pages * 100) : 0}%)</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar progress-bar-custom" 
+                                     style="width: ${book.total_pages > 0 ? book.progress / book.total_pages * 100 : 0}%"></div>
+                            </div>
+                            <div class="mt-2 d-flex align-items-center">
+                                <input type="number" class="form-control form-control-sm" 
+                                       id="progress_${book.bookshelf_id}" 
+                                       value="${book.progress}" 
+                                       style="width: 80px;">
+                                <span class="text-muted mx-2">/ ${book.total_pages} 页</span>
+                                <button class="btn btn-sm btn-primary ms-2" 
+                                        onclick="updateProgress(${book.bookshelf_id})">更新进度</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        $(container).html(html);
+    }
+
+    function updateBookStatus(bookshelfId, status) {
+        $.ajax({
+            url: '/v1/bookshelf/' + bookshelfId + '/status',
+            type: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({ status: status }),
+            success: function(res) {
+                if (res.status) {
+                    alert('状态更新成功');
+                    loadBookshelf();
+                }
+            }
+        });
+    }
+
+    function updateProgress(bookshelfId) {
+        var progress = parseInt($('#progress_' + bookshelfId).val());
+        
+        $.ajax({
+            url: '/v1/bookshelf/' + bookshelfId + '/progress',
+            type: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({ progress: progress }),
+            success: function(res) {
+                if (res.status) {
+                    alert('进度更新成功');
+                    loadBooksByStatus('reading');
+                }
+            }
+        });
+    }
+
+    function removeFromShelf(bookshelfId) {
+        if (confirm('确定要从书单中移除吗？')) {
+            $.ajax({
+                url: '/v1/bookshelf/' + bookshelfId,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.status) {
+                        alert('已移除');
+                        loadBookshelf();
+                    }
+                }
+            });
+        }
+    }
+
+    function loadReadingProgress() {
+        if (!currentUser) return;
+        
+        $.ajax({
+            url: '/v1/bookshelf/progress',
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    var html = '';
+                    res.data.forEach(function(item) {
+                        html += `
+                            <div class="book-card">
+                                <h5 class="text-white">${item.book_name}</h5>
+                                <div class="d-flex justify-content-between small text-muted mb-1">
+                                    <span>阅读进度</span>
+                                    <span>${item.progress_percent}%</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar progress-bar-custom" style="width: ${item.progress_percent}%"></div>
+                                </div>
+                                <p class="text-muted small mt-2">${item.progress}/${item.total_pages} 页</p>
+                            </div>
+                        `;
+                    });
+                    $('#progressContent').html(html || '<p class="text-muted text-center p-4">暂无正在阅读的书籍</p>');
+                }
+            }
+        });
+    }
+
+    // 评论功能
+    function loadComments() {
+        loadBookSelectForComments();
+    }
+
+    function loadBookSelectForComments() {
+        var books = [
+            { url: 'https://book.douban.com/subject/20449829/', name: '我杀了他' },
+            { url: 'https://book.douban.com/subject/26888804/', name: '单恋' },
+            { url: 'https://book.douban.com/subject/26962601/', name: '摩登时代' }
+        ];
+        var options = '<option value="">-- 请选择书籍 --</option>';
+        books.forEach(function(book) {
+            options += `<option value="${book.url}">${book.name}</option>`;
+        });
+        $('#commentBookSelect').html(options);
+        
+        $('#commentBookSelect').off('change').on('change', function() {
+            var bookUrl = $(this).val();
+            if (bookUrl) {
+                loadBookComments(bookUrl);
+                if (currentUser) {
+                    $('#addCommentArea').show();
+                }
+            }
+        });
+    }
+
+    function loadBookComments(bookUrl) {
+        $.ajax({
+            url: '/v1/comment/book/' + encodeURIComponent(bookUrl),
+            type: 'GET',
+            success: function(res) {
+                renderComments(res.data);
+            }
+        });
+    }
+
+    function renderComments(comments) {
+        if (!comments || comments.length === 0) {
+            $('#commentsList').html('<p class="text-muted text-center p-4">暂无评论</p>');
+            return;
+        }
+        
+        var html = '';
+        comments.forEach(function(comment) {
+            html += `
+                <div class="comment-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong class="text-white">用户${comment.user_id}</strong>
+                            <span class="text-muted small ms-2">${comment.created_at}</span>
+                        </div>
+                        <div>
+                            <span class="like-btn" onclick="likeComment(${comment.comment_id})">
+                                <i class="bi bi-heart"></i> ${comment.likes_count || 0}
+                            </span>
+                            ${currentUser ? `
+                                <button class="btn btn-sm btn-link text-info ms-2" 
+                                        onclick="showReplyForm(${comment.comment_id})">回复</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <p class="text-white mt-2 mb-0">${comment.content}</p>
+                    
+                    <div id="replyForm_${comment.comment_id}" class="mt-2" style="display:none;">
+                        <textarea class="form-control form-control-sm" 
+                                  id="replyContent_${comment.comment_id}" 
+                                  rows="2" placeholder="写下你的回复..."></textarea>
+                        <button class="btn btn-sm btn-primary mt-1" 
+                                onclick="submitReply(${comment.comment_id})">发送</button>
+                    </div>
+                    
+                    ${comment.replies && comment.replies.length > 0 ? comment.replies.map(function(reply) {
+                        return `
+                            <div class="reply-item mt-2">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong class="text-white">用户${reply.user_id}</strong>
+                                        <span class="text-muted small ms-2">${reply.created_at}</span>
+                                    </div>
+                                    <span class="like-btn small" onclick="likeComment(${reply.comment_id})">
+                                        <i class="bi bi-heart"></i> ${reply.likes_count || 0}
+                                    </span>
+                                </div>
+                                <p class="text-white mt-1 mb-0">${reply.content}</p>
+                            </div>
+                        `;
+                    }).join('') : ''}
+                </div>
+            `;
+        });
+        $('#commentsList').html(html);
+    }
+
+    $('#submitCommentBtn').click(function() {
+        var content = $('#commentContent').val();
+        var bookUrl = $('#commentBookSelect').val();
+        
+        if (!content.trim()) {
+            alert('请输入评论内容');
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/comment/add',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                book_url: bookUrl,
+                content: content
+            }),
+            success: function(res) {
+                if (res.status) {
+                    alert('评论发表成功');
+                    $('#commentContent').val('');
+                    loadBookComments(bookUrl);
+                } else {
+                    alert(res.errMsg || '发表失败');
+                }
+            }
+        });
+    });
+
+    function showReplyForm(commentId) {
+        $('#replyForm_' + commentId).toggle();
+    }
+
+    function submitReply(parentCommentId) {
+        var content = $('#replyContent_' + parentCommentId).val();
+        var bookUrl = $('#commentBookSelect').val();
+        
+        if (!content.trim()) {
+            alert('请输入回复内容');
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/comment/add',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                book_url: bookUrl,
+                content: content,
+                parent_comment_id: parentCommentId
+            }),
+            success: function(res) {
+                if (res.status) {
+                    alert('回复成功');
+                    $('#replyContent_' + parentCommentId).val('');
+                    $('#replyForm_' + parentCommentId).hide();
+                    loadBookComments(bookUrl);
+                }
+            }
+        });
+    }
+
+    function likeComment(commentId) {
+        if (!currentUser) {
+            alert('请先登录');
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/comment/' + commentId + '/like',
+            type: 'POST',
+            success: function(res) {
+                if (res.status) {
+                    var bookUrl = $('#commentBookSelect').val();
+                    loadBookComments(bookUrl);
+                } else {
+                    alert(res.errMsg || '点赞失败');
+                }
+            }
+        });
+    }
+
+    // 关注功能
+    function loadMyFollows() {
+        if (!currentUser) {
+            $('#followsLoginAlert').show();
+            $('#followsList').hide();
+            return;
+        }
+        
+        $('#followsLoginAlert').hide();
+        $('#followsList').show();
+        
+        $.ajax({
+            url: '/v1/comment/followings',
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    var usersHtml = '';
+                    if (res.data.users && res.data.users.length > 0) {
+                        res.data.users.forEach(function(user) {
+                            usersHtml += `
+                                <div class="book-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-white">用户${user.following_id}</span>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="unfollowUser(${user.following_id})">取消关注</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        usersHtml = '<p class="text-muted">暂无关注的用户</p>';
+                    }
+                    $('#followedUsers').html(usersHtml);
+                    
+                    var authorsHtml = '';
+                    if (res.data.authors && res.data.authors.length > 0) {
+                        res.data.authors.forEach(function(author) {
+                            authorsHtml += `
+                                <div class="book-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-white">${author.following_id}</span>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="unfollowAuthor('${author.following_id}')">取消关注</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        authorsHtml = '<p class="text-muted">暂无关注的作者</p>';
+                    }
+                    $('#followedAuthors').html(authorsHtml);
+                }
+            }
+        });
+    }
+
+    function unfollowUser(userId) {
+        $.ajax({
+            url: '/v1/comment/follow/user/' + userId,
+            type: 'DELETE',
+            success: function(res) {
+                if (res.status) {
+                    alert('已取消关注');
+                    loadMyFollows();
+                }
+            }
+        });
+    }
+
+    function unfollowAuthor(authorName) {
+        $.ajax({
+            url: '/v1/comment/follow/author/' + encodeURIComponent(authorName),
+            type: 'DELETE',
+            success: function(res) {
+                if (res.status) {
+                    alert('已取消关注');
+                    loadMyFollows();
+                }
+            }
+        });
+    }
+
+    // 管理员功能
+    function loadUserManagement() {
+        if (!currentUser || currentUser.role !== 'admin') {
+            return;
+        }
+        
+        $.ajax({
+            url: '/v1/user/list',
+            type: 'GET',
+            success: function(res) {
+                if (res.status && res.data) {
+                    var html = '';
+                    res.data.forEach(function(user) {
+                        html += `
+                            <tr>
+                                <td>${user.user_id}</td>
+                                <td>${user.username}</td>
+                                <td><span class="badge ${user.role === 'admin' ? 'bg-danger' : 'bg-info'}">${user.role}</span></td>
+                                <td>${user.email || '-'}</td>
+                                <td>${user.created_at || '-'}</td>
+                                <td>${user.last_login || '-'}</td>
+                                <td>
+                                    ${user.role !== 'admin' ? `
+                                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.user_id})">删除</button>
+                                    ` : '-'}
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    $('#userTableBody').html(html);
+                }
+            }
+        });
+    }
+
+    function deleteUser(userId) {
+        if (confirm('确定要删除该用户吗？')) {
+            $.ajax({
+                url: '/v1/user/' + userId,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.status) {
+                        alert('删除成功');
+                        loadUserManagement();
+                    } else {
+                        alert(res.errMsg || '删除失败');
+                    }
+                }
+            });
+        }
+    }
+
+    // 原有数据图表
+    var script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/top10BookCategories.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/everyMonthPublishNum.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/proportionOfChineseAndForeignAuthors.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/top10Publisher.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/everyMonthCommentNum.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/top10Authors.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/dynamicNumberOfPublisher.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/commentCategories.js') }}";
+    document.head.appendChild(script);
+    
+    script = document.createElement('script');
+    script.src = "{{ url_for('static', filename='js/data/wordCloud.js') }}";
+    document.head.appendChild(script);
 </script>
-
-<!-- 数据 -->
-<script src="{{ url_for('static', filename='js/data/top10BookCategories.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/everyMonthPublishNum.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/proportionOfChineseAndForeignAuthors.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/top10Publisher.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/everyMonthCommentNum.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/top10Authors.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/dynamicNumberOfPublisher.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/commentCategories.js') }}"></script>
-<script src="{{ url_for('static', filename='js/data/wordCloud.js') }}"></script>
 </body>
-
 </html>
