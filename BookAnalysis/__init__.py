@@ -13,20 +13,18 @@ def register_blueprints(app: Flask):
     注册蓝图
     :param app: Flask app
     :return: 无返回值
-
-    example:
-    # 注册 bp 蓝图
-    # app.register_blueprint(bp)
-
-    # 注册 apis 蓝图
-    # from .apis import apis
-    # app.register_blueprint(apis)
     """
 
     from .views.index import index_bp
     app.register_blueprint(index_bp)
-    from .apis import apis
-    app.register_blueprint(apis)
+    
+    try:
+        from .apis import get_api_blueprints
+        api_blueprints = get_api_blueprints()
+        for bp in api_blueprints:
+            app.register_blueprint(bp)
+    except Exception as e:
+        print(f"Warning: Could not register API blueprints: {e}")
 
 
 def register_commands(app: Flask):
