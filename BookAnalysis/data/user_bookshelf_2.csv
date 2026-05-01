@@ -1,0 +1,6 @@
+bookshelf_id,user_id,book_url,book_name,status,progress,total_pages,added_at,updated_at
+1,2,https://book.douban.com/subject/20449829/,我杀了他,reading,150,274,2026-04-10 10:00:00,2026-04-20 10:30:00
+2,2,https://book.douban.com/subject/26888804/,单恋,want_to_read,0,375,2026-04-12 14:00:00,2026-04-12 14:00:00
+3,2,https://book.douban.com/subject/26962601/,摩登时代,completed,464,464,2026-03-15 09:00:00,2026-04-05 16:30:00
+4,2,https://book.douban.com/subject/26774525/,砂器,want_to_read,0,472,2026-04-20 10:45:00,2026-04-20 10:45:00
+5,2,https://book.douban.com/subject/30304953/,白兔,want_to_read,0,0,2026-05-01 22:31:56,2026-05-01 22:31:56
