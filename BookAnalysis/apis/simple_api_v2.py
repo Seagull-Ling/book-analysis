@@ -1075,3 +1075,58 @@ def word_cloud():
             {'name': '成长', 'value': 45}
         ]
     })
+
+
+@api.route('/book/detail/<path:book_url>', methods=['GET'])
+def book_detail(book_url):
+    try:
+        book_df = read_csv_safe('bookInfo.csv')
+        
+        if book_df.empty:
+            return jsonify({
+                'errMsg': '未找到书籍信息',
+                'status': False
+            })
+        
+        book = book_df[book_df['url'] == book_url]
+        
+        if len(book) == 0:
+            return jsonify({
+                'errMsg': '未找到该书籍',
+                'status': False
+            })
+        
+        book = book.iloc[0]
+        
+        def safe_get(val, default=''):
+            if pd.isna(val):
+                return default
+            return str(val)
+        
+        return jsonify({
+            'errMsg': '',
+            'status': True,
+            'data': {
+                'name': safe_get(book.get('name', '')),
+                'author': safe_get(book.get('author', '')),
+                'publisher': safe_get(book.get('publisher', '')),
+                'tag': safe_get(book.get('tag', '')),
+                'score': safe_get(book.get('score', '0')),
+                'pages': safe_get(book.get('pages', '')),
+                'price': safe_get(book.get('price', '')),
+                'publicationYear': safe_get(book.get('publicationYear', '')),
+                'isbn': safe_get(book.get('isbn', '')),
+                'bind': safe_get(book.get('bind', '')),
+                'translator': safe_get(book.get('translator', '')),
+                'originalName': safe_get(book.get('originalName', '')),
+                'content': safe_get(book.get('content', '')),
+                'introductionAuthor': safe_get(book.get('introductionAuthor', '')),
+                'evaluator': safe_get(book.get('evaluator', '0')),
+                'url': safe_get(book.get('url', ''))
+            }
+        })
+    except Exception as e:
+        return jsonify({
+            'errMsg': str(e),
+            'status': False
+        })
