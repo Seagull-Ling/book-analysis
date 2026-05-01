@@ -315,12 +315,12 @@
 </div>
 
 <!-- 登录模态框 -->
-<div class="modal fade" id="loginModal" tabindex="-1">
+<div class="modal" id="loginModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">用户登录</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" onclick="hideModal('loginModal')"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -334,11 +334,13 @@
                 <div class="alert alert-info small">
                     <strong>测试账号：</strong><br>
                     管理员：admin / admin123<br>
-                    读者：reader1 / reader123
+                    读者：reader1 / reader123<br>
+                    读者：reader2 / reader123<br>
+                    读者：reader3 / reader123
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-secondary" onclick="hideModal('loginModal')">取消</button>
                 <button type="button" class="btn btn-primary" id="doLoginBtn">登录</button>
             </div>
         </div>
@@ -346,12 +348,12 @@
 </div>
 
 <!-- 注册模态框 -->
-<div class="modal fade" id="registerModal" tabindex="-1">
+<div class="modal" id="registerModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">用户注册</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" onclick="hideModal('registerModal')"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -372,7 +374,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-secondary" onclick="hideModal('registerModal')">取消</button>
                 <button type="button" class="btn btn-primary" id="doRegisterBtn">注册</button>
             </div>
         </div>
@@ -386,9 +388,16 @@
 <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
 
 <style>
-    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; }
-    .modal.show { display: block; }
-    .modal-dialog { margin: 10% auto; max-width: 500px; }
+    .modal { display: none !important; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; overflow-x: hidden; overflow-y: auto; }
+    .modal.show { display: block !important; }
+    .modal-dialog { margin: 10% auto; max-width: 500px; position: relative; width: auto; }
+    .modal-content { background: rgba(1, 13, 38, 0.98); border: 1px solid #00d4ff; border-radius: 8px; color: #fff; }
+    .modal-header { border-bottom: 1px solid #00d4ff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { margin: 0; color: #00d4ff; }
+    .modal-body { padding: 20px; }
+    .modal-footer { border-top: 1px solid #00d4ff; padding: 15px 20px; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-close { background: transparent; border: none; color: #00d4ff; font-size: 24px; cursor: pointer; padding: 0; line-height: 1; }
+    .btn-close:hover { color: #fff; }
     .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040; display: none; }
     .modal-backdrop.show { display: block; }
     .dropdown { position: relative; }

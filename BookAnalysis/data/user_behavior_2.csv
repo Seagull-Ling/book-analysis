@@ -7,3 +7,9 @@ behavior_id,user_id,book_url,book_name,behavior_type,timestamp
 6,2,https://book.douban.com/subject/26774525/,砂器,click,2026-04-22 09:15:00
 7,2,https://book.douban.com/subject/30304953/,白兔,browse,2026-04-22 09:20:00
 8,2,https://book.douban.com/subject/24153181/,从前我死去的家,click,2026-04-23 16:45:00
+9,2,https://book.douban.com/subject/35353441/,青之炎,click,2026-05-01 22:31:16
+10,2,https://book.douban.com/subject/35353441/,青之炎,click,2026-05-01 22:31:18
+11,2,https://book.douban.com/subject/30304953/,白兔,click,2026-05-01 22:31:59
+12,2,https://book.douban.com/subject/30304953/,白兔,click,2026-05-01 22:32:00
+13,2,https://book.douban.com/subject/34857929/,一个人办不到,click,2026-05-01 22:32:02
+14,2,https://book.douban.com/subject/34857929/,一个人办不到,click,2026-05-01 22:32:03

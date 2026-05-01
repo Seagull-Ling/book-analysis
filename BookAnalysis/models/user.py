@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 import pandas as pd
-from .base import BaseModel
+from .base import BaseModel, convert_numpy_types
 
 
 class User(BaseModel):
@@ -15,19 +15,19 @@ class User(BaseModel):
         df = self._read_df()
         result = df[df['username'] == username]
         if len(result) > 0:
-            return result.iloc[0].to_dict()
+            return convert_numpy_types(result.iloc[0].to_dict())
         return None
     
     def authenticate(self, username, password):
         user = self.get_by_username(username)
-        if user and user['password'] == password:
+        if user and str(user['password']) == str(password):
             return user
         return None
     
     def get_all_readers(self):
         df = self._read_df()
         readers = df[df['role'] == 'reader']
-        return readers.to_dict('records')
+        return convert_numpy_types(readers.to_dict('records'))
     
     def update_last_login(self, user_id):
         from datetime import datetime

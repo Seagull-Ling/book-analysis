@@ -79,11 +79,11 @@ def admin_required(f):
 @api.route('/user/login', methods=['POST'])
 def login():
     data = request.get_json()
-    username = data.get('username')
-    password = data.get('password')
+    username = data.get('username', '')
+    password = data.get('password', '')
     
     if not username or not password:
-        return jsonify({'errMsg': '用户名和密码不能为空', 'status': False}), 400
+        return jsonify({'errMsg': '用户名和密码不能为空', 'status': False})
     
     user_model = User()
     user = user_model.authenticate(username, password)
@@ -105,7 +105,7 @@ def login():
             }
         })
     else:
-        return jsonify({'errMsg': '用户名或密码错误', 'status': False}), 401
+        return jsonify({'errMsg': '用户名或密码错误', 'status': False})
 
 
 @api.route('/user/logout', methods=['POST'])

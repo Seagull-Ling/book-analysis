@@ -2,7 +2,24 @@
 # -*- coding: utf-8 -*-
 import os
 import pandas as pd
+import numpy as np
 from datetime import datetime
+
+
+def convert_numpy_types(obj):
+    if isinstance(obj, dict):
+        return {k: convert_numpy_types(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_numpy_types(item) for item in obj]
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif pd.isna(obj):
+        return None
+    return obj
 
 
 class BaseModel:
@@ -33,13 +50,13 @@ class BaseModel:
     
     def get_all(self):
         df = self._read_df()
-        return df.to_dict('records')
+        return convert_numpy_types(df.to_dict('records'))
     
     def get_by_id(self, record_id, id_column='id'):
         df = self._read_df()
         result = df[df[id_column] == record_id]
         if len(result) > 0:
-            return result.iloc[0].to_dict()
+            return convert_numpy_types(result.iloc[0].to_dict())
         return None
     
     def create(self, data):
@@ -77,4 +94,4 @@ class BaseModel:
             for key, value in conditions.items():
                 if key in df.columns:
                     df = df[df[key] == value]
-        return df.to_dict('records')
+        return convert_numpy_types(df.to_dict('records'))
