@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>图书分析系统 - 高级仪表盘</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}"/>
+    <link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}"/>
+    <style>
+        .nav-tabs {
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .nav-tabs .nav-link {
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            transition: all 0.3s;
+        }
+        .nav-tabs .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+        }
+        .nav-tabs .nav-link.active {
+            background: rgba(24, 141, 240, 0.8);
+            color: #fff;
+            border: none;
+        }
+        .filter-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .filter-panel select {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .filter-panel select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        .filter-panel label {
+            color: #fff;
+            margin-right: 10px;
+        }
+        .tab-content {
+            padding: 20px 0;
+        }
+        .chart-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #188df0;
+        }
+        .rank-table {
+            width: 100%;
+            color: #fff;
+            font-size: 12px;
+        }
+        .rank-table th, .rank-table td {
+            padding: 8px 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .rank-table th {
+            color: #83bff6;
+            font-weight: bold;
+        }
+        .rank-badge {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .rank-badge.gold { background: linear-gradient(135deg, #ffd700, #ffb700); color: #333; }
+        .rank-badge.silver { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #333; }
+        .rank-badge.bronze { background: linear-gradient(135deg, #cd7f32, #b5651d); color: #fff; }
+        .rank-badge.other { background: rgba(255, 255, 255, 0.2); color: #fff; }
+        
+        .trend-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .trend-indicator.rising { background: #28a745; color: #fff; }
+        .trend-indicator.declining { background: #dc3545; color: #fff; }
+        .trend-indicator.stable { background: #6c757d; color: #fff; }
+        
+        .value-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #83bff6;
+        }
+        
+        .legend-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 10px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            color: #fff;
+            font-size: 12px;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .scrollable-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .scrollable-table::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollable-table::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .scrollable-table::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        .back-link {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .back-link a {
+            color: #83bff6;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link a:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>图书分析系统 - 高级仪表盘</h1>
+    <div class="showTime"></div>
+    <div class="back-link">
+        <a href="{{ url_for('index.index') }}">← 返回基础仪表盘</a>
+    </div>
+    <script>
+        var t = null;
+        t = setTimeout(time, 1000);
+        function time() {
+            clearTimeout(t);
+            dt = new Date();
+            var y = dt.getFullYear().toString().padStart(2, '0');
+            var mt = (dt.getMonth() + 1).toString().padStart(2, '0');
+            var day = dt.getDate().toString().padStart(2, '0');
+            var h = dt.getHours().toString().padStart(2, '0');
+            var m = dt.getMinutes().toString().padStart(2, '0');
+            var s = dt.getSeconds().toString().padStart(2, '0');
+            document.querySelector(".showTime").innerHTML = `${y}-${mt}-${day} ${h}:${m}:${s}`
+            t = setTimeout(time, 1000);
+        }
+    </script>
+</header>
+
+<div class="mainbox">
+    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="multidimension-tab" data-toggle="tab" href="#multidimension" role="tab">多维度分析</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="trend-tab" data-toggle="tab" href="#trend" role="tab">趋势分析与预测</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="influence-tab" data-toggle="tab" href="#influence" role="tab">作者影响力分析</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="value-tab" data-toggle="tab" href="#value" role="tab">书籍价值评估</a>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="tabContent">
+        <div class="tab-pane fade show active" id="multidimension" role="tabpanel">
+            <div class="filter-panel">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>分类筛选：</label>
+                        <select id="filterCategory" class="form-control">
+                            <option value="全部">全部</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>出版年代：</label>
+                        <select id="filterYear" class="form-control">
+                            <option value="全部">全部</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>评分范围：</label>
+                        <select id="filterScore" class="form-control">
+                            <option value="全部">全部</option>
+                            <option value="9分以上">9分以上</option>
+                            <option value="8-9分">8-9分</option>
+                            <option value="7-8分">7-8分</option>
+                            <option value="6-7分">6-7分</option>
+                            <option value="6分以下">6分以下</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary form-control" onclick="refreshMultiDimensionCharts()">应用筛选</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">分类分布</div>
+                        <div class="chart" id="categoryDistChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">评分分布</div>
+                        <div class="chart" id="scoreDistChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">出版年份趋势</div>
+                        <div class="chart" id="yearTrendChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">价格分布</div>
+                        <div class="chart" id="priceDistChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">Top作者统计</div>
+                        <div class="chart" id="authorStatsChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">Top出版社统计</div>
+                        <div class="chart" id="publisherStatsChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="trend" role="tabpanel">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="chart-container">
+                        <div class="chart-title">分类出版趋势与预测（未来3年预测）</div>
+                        <div class="chart" id="categoryTrendChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">作者出版趋势（上升/下降趋势标记）</div>
+                        <div class="chart" id="authorTrendChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">平均评分年度趋势</div>
+                        <div class="chart" id="scoreTrendChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">增长最快的分类</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="growingCategoriesTable">
+                                <thead>
+                                    <tr><th>排名</th><th>分类</th><th>总书籍数</th><th>增长率</th><th>早期数量</th><th>近期数量</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">下降最快的分类</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="decliningCategoriesTable">
+                                <thead>
+                                    <tr><th>排名</th><th>分类</th><th>总书籍数</th><th>增长率</th><th>早期数量</th><th>近期数量</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="influence" role="tabpanel">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="chart-container">
+                        <div class="chart-title">作者-出版社-分类关系网络图</div>
+                        <div class="legend-box">
+                            <div class="legend-item"><div class="legend-color" style="background: #83bff6;"></div>作者</div>
+                            <div class="legend-item"><div class="legend-color" style="background: #188df0;"></div>出版社</div>
+                            <div class="legend-item"><div class="legend-color" style="background: #28a745;"></div>分类</div>
+                        </div>
+                        <div class="chart" id="networkChart" style="height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="chart-container">
+                        <div class="chart-title">作者影响力排名</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="authorRankingTable">
+                                <thead>
+                                    <tr><th>排名</th><th>作者</th><th>书籍数</th><th>平均评分</th><th>评论总数</th><th>合作出版社</th><th>涉及分类</th><th>影响力得分</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="value" role="tabpanel">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="chart-container">
+                        <div class="chart-title">书籍综合价值分布</div>
+                        <div class="chart" id="valueDistributionChart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">综合价值排行榜</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="valueRankingTable">
+                                <thead>
+                                    <tr><th>排名</th><th>书名</th><th>作者</th><th>评分</th><th>评论数</th><th>综合价值</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">被低估的书籍（高分但评论少）</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="underratedTable">
+                                <thead>
+                                    <tr><th>书名</th><th>作者</th><th>评分</th><th>评论数</th><th>出版年份</th><th>综合价值</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">热门争议书籍（低评分高讨论）</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="controversialTable">
+                                <thead>
+                                    <tr><th>书名</th><th>作者</th><th>评分</th><th>评论数</th><th>话题性加分</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">经典书籍（出版10年以上仍热门）</div>
+                        <div class="scrollable-table">
+                            <table class="rank-table" id="classicTable">
+                                <thead>
+                                    <tr><th>书名</th><th>作者</th><th>评分</th><th>评论数</th><th>出版年份</th><th>历经年数</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/flexible.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/data/dashboard/multiDimension.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/dashboard/trendAnalysis.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/dashboard/authorInfluence.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/dashboard/bookValue.js') }}"></script>
+
+<script>
+    $(".chart").append('<div class="loader"><div class="ball-beat"><div></div><div></div><div></div></div></div>');
+    
+    function initTabSwitching() {
+        console.log('Initializing tab switching...');
+        
+        $('#mainTabs a').on('click', function(e) {
+            e.preventDefault();
+            var target = $(this).attr('href');
+            console.log('Tab clicked:', target);
+            
+            $('#mainTabs a').removeClass('active');
+            $(this).addClass('active');
+            
+            $('.tab-pane').removeClass('show active');
+            $(target).addClass('show active');
+            
+            if (target === '#multidimension') {
+                console.log('Initializing multi-dimension charts...');
+                if (typeof initMultiDimensionCharts === 'function') {
+                    initMultiDimensionCharts();
+                } else {
+                    console.error('initMultiDimensionCharts is not a function');
+                }
+            } else if (target === '#trend') {
+                console.log('Initializing trend charts...');
+                if (typeof initTrendCharts === 'function') {
+                    initTrendCharts();
+                } else {
+                    console.error('initTrendCharts is not a function');
+                }
+            } else if (target === '#influence') {
+                console.log('Initializing influence charts...');
+                if (typeof initInfluenceCharts === 'function') {
+                    initInfluenceCharts();
+                } else {
+                    console.error('initInfluenceCharts is not a function');
+                }
+            } else if (target === '#value') {
+                console.log('Initializing value charts...');
+                if (typeof initValueCharts === 'function') {
+                    initValueCharts();
+                } else {
+                    console.error('initValueCharts is not a function');
+                }
+            }
+        });
+    }
+    
+    $(document).ready(function() {
+        console.log('Document ready, initializing...');
+        
+        initTabSwitching();
+        
+        if (typeof initMultiDimensionCharts === 'function') {
+            console.log('Calling initMultiDimensionCharts...');
+            initMultiDimensionCharts();
+        } else {
+            console.error('initMultiDimensionCharts is not defined on page load');
+        }
+    });
+</script>
+</body>
+</html>

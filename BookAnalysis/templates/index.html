@@ -15,6 +15,11 @@
 <header>
     <h1>图书分析系统</h1>
     <div class="showTime"></div>
+    <div style="position: fixed; top: 15px; right: 20px; z-index: 1000;">
+        <a href="{{ url_for('index.dashboard') }}" style="color: #83bff6; text-decoration: none; font-size: 14px; padding: 8px 16px; background: rgba(24, 141, 240, 0.2); border-radius: 5px; border: 1px solid #188df0;">
+            → 进入高级仪表盘
+        </a>
+    </div>
     <script>
         var t = null;
         t = setTimeout(time, 1000); //开始运行
